@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Predictive maintenance dashboard for historical AI4I machine records.">
+  <title>Predictive Maintenance Dashboard</title>
+  <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <script>
+    (function () {
+      try {
+        if (localStorage.getItem("pm-theme") === "dark") {
+          document.documentElement.setAttribute("data-theme", "dark");
+        }
+      } catch (error) {
+        /* Storage can be blocked; the light theme remains the default. */
+      }
+    })();
+  </script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <div class="app">
+    <aside id="sidebar" class="sidebar" aria-label="Primary">
+      <div class="brand">
+        <img src="assets/logo.svg" alt="" width="32" height="32">
+        <span class="brand-copy">
+          <span class="brand-name">Asset Monitor</span>
+          <span class="brand-meta">University project</span>
+        </span>
+      </div>
+
+      <nav class="side-nav" aria-label="Sections">
+        <button type="button" class="nav-item is-active" data-page="overview" aria-current="page">
+          <i data-lucide="layout-dashboard"></i>
+          <span>Overview</span>
+        </button>
+        <button type="button" class="nav-item" data-page="records">
+          <i data-lucide="table-2"></i>
+          <span>Machine Records</span>
+        </button>
+        <button type="button" class="nav-item" data-page="analytics">
+          <i data-lucide="bar-chart-3"></i>
+          <span>Analytics</span>
+        </button>
+        <button type="button" class="nav-item" data-page="maintenance">
+          <i data-lucide="wrench"></i>
+          <span>Maintenance</span>
+        </button>
+        <button type="button" class="nav-item" data-page="settings">
+          <i data-lucide="settings"></i>
+          <span>Settings</span>
+        </button>
+      </nav>
+
+      <button type="button" id="collapse-toggle" class="collapse-toggle">
+        <i data-lucide="panel-left-close"></i>
+        <span>Collapse</span>
+      </button>
+    </aside>
+
+    <div id="sidebar-backdrop" class="sidebar-backdrop" hidden></div>
+
+    <div class="workspace">
+      <div id="load-bar" class="load-bar" hidden>
+        <span></span>
+      </div>
+
+      <header class="topbar">
+        <div class="topbar-title">
+          <button type="button" id="menu-toggle" class="icon-button menu-toggle" aria-label="Open navigation" aria-expanded="false" aria-controls="sidebar">
+            <i data-lucide="menu"></i>
+          </button>
+          <div>
+            <h1 id="page-title">Predictive Maintenance Dashboard</h1>
+            <p id="page-subtitle">Monitor equipment performance, analyze operating conditions, and identify potential machine failures.</p>
+          </div>
+        </div>
+
+        <div class="topbar-actions">
+          <p class="dataset-chip" id="dataset-chip">
+            <i data-lucide="database"></i>
+            <span id="dataset-label">AI4I 2020 · Demo Data</span>
+          </p>
+          <button type="button" id="refresh-button" class="button">
+            <i data-lucide="refresh-cw"></i>
+            <span>Refresh data</span>
+          </button>
+          <button type="button" id="theme-toggle" class="icon-button" aria-label="Switch to dark theme" aria-pressed="false">
+            <i data-lucide="moon"></i>
+          </button>
+        </div>
+      </header>
+
+      <main id="main">
+        <section id="panel-overview" class="panel" data-panel="overview" aria-labelledby="summary-heading">
+          <div class="section-heading">
+            <h2 id="summary-heading">Dataset summary</h2>
+            <p>Reference totals for the historical AI4I dataset. These figures are demo values until the API is connected.</p>
+          </div>
+
+          <div class="kpi-grid" id="kpi-grid">
+            <article class="kpi-card">
+              <div class="kpi-icon kpi-icon-accent" aria-hidden="true">
+                <i data-lucide="database"></i>
+              </div>
+              <p class="kpi-label">Total Records</p>
+              <p class="kpi-value" id="total-records">0</p>
+              <p class="kpi-note">Historical machine records</p>
+            </article>
+
+            <article class="kpi-card kpi-card-critical">
+              <div class="kpi-icon kpi-icon-critical" aria-hidden="true">
+                <i data-lucide="alert-triangle"></i>
+              </div>
+              <div class="kpi-label-row">
+                <p class="kpi-label">Failed Records</p>
+                <span class="badge badge-critical">Critical</span>
+              </div>
+              <p class="kpi-value" id="failed-records">0</p>
+              <p class="kpi-note">Records labeled as a machine failure</p>
+            </article>
+
+            <article class="kpi-card">
+              <div class="kpi-icon kpi-icon-warning" aria-hidden="true">
+                <i data-lucide="percent"></i>
+              </div>
+              <p class="kpi-label">Failure Rate</p>
+              <p class="kpi-value" id="failure-rate">0.00%</p>
+              <p class="kpi-note">Failed records divided by total records</p>
+            </article>
+
+            <article class="kpi-card" id="status-card">
+              <div class="kpi-icon kpi-icon-neutral" aria-hidden="true">
+                <i data-lucide="activity"></i>
+              </div>
+              <p class="kpi-label">Dataset Status</p>
+              <p class="kpi-value kpi-value-text" id="dataset-status">Demo Data</p>
+              <p class="kpi-note">
+                <span class="badge badge-warning" id="status-badge">Demo Data</span>
+              </p>
+            </article>
+          </div>
+
+          <aside class="source-note">
+            <i data-lucide="info"></i>
+            <p>Data Source: AI4I 2020 Predictive Maintenance Dataset. Synthetic historical observations; not live IoT streaming data.</p>
+          </aside>
+        </section>
+
+        <section id="panel-records" class="panel" data-panel="records" hidden>
+          <div class="section-heading">
+            <h2>Machine Records</h2>
+            <p>Historical machine readings from the AI4I 2020 dataset.</p>
+          </div>
+        
+          <div class="records-card">
+            <div class="table-wrapper">
+              <table class="records-table">
+                <thead>
+                  <tr>
+                    <th>Record ID</th>
+                    <th>Air Temperature</th>
+                    <th>Process Temperature</th>
+                    <th>Rotational Speed</th>
+                    <th>Torque</th>
+                    <th>Tool Wear</th>
+                    <th>Failure Status</th>
+                  </tr>
+                </thead>
+                <tbody id="records-table-body">
+                  <tr>
+                    <td colspan="7">Loading machine records...</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <section id="panel-analytics" class="panel" data-panel="analytics" hidden>
+          <div class="placeholder-card">
+            <div class="placeholder-icon" aria-hidden="true"><i data-lucide="bar-chart-3"></i></div>
+            <h2>Analytics</h2>
+            <p>Failure distribution and operating-condition charts will be added here. Chart.js is already loaded for that step.</p>
+          </div>
+        </section>
+
+        <section id="panel-maintenance" class="panel" data-panel="maintenance" hidden>
+          <div class="placeholder-card">
+            <div class="placeholder-icon" aria-hidden="true"><i data-lucide="wrench"></i></div>
+            <h2>Maintenance</h2>
+            <p>Predictive maintenance recommendations will become available after machine learning model integration.</p>
+          </div>
+        </section>
+
+        <section id="panel-settings" class="panel" data-panel="settings" hidden>
+          <div class="placeholder-card">
+            <div class="placeholder-icon" aria-hidden="true"><i data-lucide="settings"></i></div>
+            <h2>Settings</h2>
+            <p>Display preferences will live here. The theme control in the header already switches between light and dark.</p>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.6/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
