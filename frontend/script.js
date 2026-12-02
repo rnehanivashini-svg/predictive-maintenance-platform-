@@ -337,4 +337,93 @@ function showPage(pageId) {
     else button.removeAttribute("aria-current");
   });
 
-  document.querySelectorAll(".panel").forEach
+  document.querySelectorAll(".panel").forEach(function (panel) {
+    panel.hidden = panel.dataset.panel !== pageId;
+  });
+
+  pageTitle.textContent = page.title;
+  pageSubtitle.textContent = page.subtitle;
+  closeMobileNav();
+}
+
+function currentTheme() {
+  return document.documentElement.getAttribute("data-theme") === "dark" ? "dark" : "light";
+}
+
+function setIcon(button, name) {
+  const icon = button.querySelector("[data-lucide]");
+  if (!icon) return;
+  icon.setAttribute("data-lucide", name);
+  if (window.lucide) lucide.createIcons();
+}
+
+function updateThemeButton() {
+  const dark = currentTheme() === "dark";
+  themeToggle.setAttribute("aria-pressed", String(dark));
+  themeToggle.setAttribute("aria-label", dark ? "Switch to light theme" : "Switch to dark theme");
+  setIcon(themeToggle, dark ? "sun" : "moon");
+}
+
+function setTheme(theme) {
+  if (theme === "dark") document.documentElement.setAttribute("data-theme", "dark");
+  else document.documentElement.removeAttribute("data-theme");
+
+  try {
+    localStorage.setItem("pm-theme", theme);
+  } catch (error) {
+    /* Ignore storage failures and keep the in-memory theme. */
+  }
+  updateThemeButton();
+}
+
+function setMobileNav(open) {
+  document.body.classList.toggle("nav-open", open);
+  menuToggle.setAttribute("aria-expanded", String(open));
+  menuToggle.setAttribute("aria-label", open ? "Close navigation" : "Open navigation");
+  sidebarBackdrop.hidden = !open;
+}
+
+function closeMobileNav() {
+  setMobileNav(false);
+}
+
+document.querySelectorAll(".nav-item").forEach(function (button) {
+  button.addEventListener("click", function () {
+    showPage(button.dataset.page);
+  });
+});
+
+menuToggle.addEventListener("click", function () {
+  setMobileNav(!document.body.classList.contains("nav-open"));
+});
+
+sidebarBackdrop.addEventListener("click", closeMobileNav);
+
+collapseToggle.addEventListener("click", function () {
+  const collapsed = document.body.classList.toggle("is-collapsed");
+  collapseToggle.querySelector("span").textContent = collapsed ? "Expand" : "Collapse";
+  setIcon(collapseToggle, collapsed ? "panel-left-open" : "panel-left-close");
+});
+
+themeToggle.addEventListener("click", function () {
+  setTheme(currentTheme() === "dark" ? "light" : "dark");
+});
+
+refreshButton.addEventListener("click", refreshAll);
+
+document.addEventListener("keydown", function (event) {
+  if (event.key === "Escape") closeMobileNav();
+});
+
+window.addEventListener("resize", function () {
+  if (window.innerWidth > 900) {
+    closeMobileNav();
+    return;
+  }
+  document.body.classList.remove("is-collapsed");
+  collapseToggle.querySelector("span").textContent = "Collapse";
+  setIcon(collapseToggle, "panel-left-close");
+});
+
+updateThemeButton();
+refreshAll();
