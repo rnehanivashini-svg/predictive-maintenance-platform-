@@ -561,3 +561,10 @@ body.is-loading #status-card { outline: 1px solid var(--accent); }
   width: 100%;
   max-height: 350px;
 }
+.pagination {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px;
+}

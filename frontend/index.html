@@ -85,7 +85,7 @@
         <div class="topbar-actions">
           <p class="dataset-chip" id="dataset-chip">
             <i data-lucide="database"></i>
-            <span id="dataset-label">AI4I 2020 · Demo Data</span>
+            <span id="dataset-label">AI4I 2020 · Loading</span>
           </p>
           <button type="button" id="refresh-button" class="button">
             <i data-lucide="refresh-cw"></i>
@@ -101,7 +101,7 @@
         <section id="panel-overview" class="panel" data-panel="overview" aria-labelledby="summary-heading">
           <div class="section-heading">
             <h2 id="summary-heading">Dataset summary</h2>
-            <p>Reference totals for the historical AI4I dataset. These figures are demo values until the API is connected.</p>
+            <p>Totals for the historical AI4I dataset, loaded from the API.</p>
           </div>
 
           <div class="kpi-grid" id="kpi-grid">
@@ -140,9 +140,9 @@
                 <i data-lucide="activity"></i>
               </div>
               <p class="kpi-label">Dataset Status</p>
-              <p class="kpi-value kpi-value-text" id="dataset-status">Demo Data</p>
+              <p class="kpi-value kpi-value-text" id="dataset-status">Loading</p>
               <p class="kpi-note">
-                <span class="badge badge-warning" id="status-badge">Demo Data</span>
+                <span class="badge badge-info" id="status-badge">Loading</span>
               </p>
             </article>
           </div>
@@ -156,9 +156,9 @@
         <section id="panel-records" class="panel" data-panel="records" hidden>
           <div class="section-heading">
             <h2>Machine Records</h2>
-            <p>Historical machine readings from the AI4I 2020 dataset.</p>
+            <p>Historical synthetic machine readings from the AI4I 2020 dataset.</p>
           </div>
-        
+
           <div class="records-card">
             <div class="table-wrapper">
               <table class="records-table">
@@ -180,14 +180,24 @@
                 </tbody>
               </table>
             </div>
+
+            <div class="pagination">
+              <button type="button" id="prev-page" class="button" disabled>Previous</button>
+              <span id="page-info" aria-live="polite"></span>
+              <button type="button" id="next-page" class="button" disabled>Next</button>
+            </div>
           </div>
         </section>
 
         <section id="panel-analytics" class="panel" data-panel="analytics" hidden>
-          <div class="placeholder-card">
-            <div class="placeholder-icon" aria-hidden="true"><i data-lucide="bar-chart-3"></i></div>
-            <h2>Analytics</h2>
-            <p>Failure distribution and operating-condition charts will be added here. Chart.js is already loaded for that step.</p>
+          <div class="section-heading">
+            <h2>Machine Failure Analytics</h2>
+            <p>Distribution of normal and failed machine records.</p>
+          </div>
+
+          <div class="chart-card">
+            <h3>Normal vs. Failed Records</h3>
+            <canvas id="failure-chart"></canvas>
           </div>
         </section>
 

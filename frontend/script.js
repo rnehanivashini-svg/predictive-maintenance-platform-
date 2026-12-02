@@ -1,23 +1,15 @@
 /**
  * Predictive Maintenance dashboard.
- * This file covers layout, navigation, and labeled demo summary cards.
- * Machine records, charts, and live API calls are intentionally not wired yet.
- * The backend JSON shape must be confirmed before any field names are mapped.
+ * Summary cards and the machine records table load real data from the FastAPI backend.
+ * Charts, prediction, and maintenance tasks are not wired yet.
  */
 
 const APP_CONFIG = {
   apiBaseUrl: "http://127.0.0.1:8000",
   endpoints: {
     summary: "/api/summary",
-    readings: "/api/readings?limit=10"
+    readings: "/api/readings"
   }
-};
-
-/** Published AI4I 2020 reference totals. Shown only as demo data. */
-const DEMO_SUMMARY = {
-  source: "demo",
-  totalRecords: 10000,
-  failedRecords: 339
 };
 
 const PAGES = {
@@ -97,13 +89,11 @@ function animateValue(element, from, to, format) {
 
 function setDatasetStatus(state) {
   const labels = {
-    demo: "Demo Data",
     loading: "Loading",
     loaded: "Loaded",
     error: "Error"
   };
   const badgeClass = {
-    demo: "badge badge-warning",
     loading: "badge badge-info",
     loaded: "badge badge-success",
     error: "badge badge-critical"
@@ -112,34 +102,151 @@ function setDatasetStatus(state) {
   datasetStatus.textContent = labels[state];
   statusBadge.textContent = labels[state];
   statusBadge.className = badgeClass[state];
-  datasetLabel.textContent = state === "loading"
-    ? "AI4I 2020 · Loading"
-    : "AI4I 2020 · Demo Data";
+  datasetLabel.textContent = "AI4I 2020 · " + labels[state];
   document.body.classList.toggle("is-loading", state === "loading");
   loadBar.hidden = state !== "loading";
   refreshButton.disabled = state === "loading";
 }
 
-function renderDemoSummary() {
-  const nextRate = failurePercent(DEMO_SUMMARY.failedRecords, DEMO_SUMMARY.totalRecords);
-  const previous = displayed;
+async function loadSummary() {
+  window.clearTimeout(refreshTimer);
+  setDatasetStatus("loading");
 
-  animateValue(totalRecords, previous.total, DEMO_SUMMARY.totalRecords, function (value) {
-    return numberFormat.format(Math.round(value));
-  });
-  animateValue(failedRecords, previous.failed, DEMO_SUMMARY.failedRecords, function (value) {
-    return numberFormat.format(Math.round(value));
-  });
-  animateValue(failureRate, previous.rate, nextRate, function (value) {
-    return value.toFixed(2) + "%";
-  });
+  try {
+    const response = await fetch(APP_CONFIG.apiBaseUrl + APP_CONFIG.endpoints.summary);
+    if (!response.ok) throw new Error("API returned " + response.status);
 
-  displayed = {
-    total: DEMO_SUMMARY.totalRecords,
-    failed: DEMO_SUMMARY.failedRecords,
-    rate: nextRate
-  };
-  setDatasetStatus("demo");
+    const data = await response.json();
+    const total = Number(data.total_records);
+    const failed = Number(data.failure_count);
+    if (!Number.isFinite(total) || !Number.isFinite(failed)) {
+      throw new Error("Unexpected summary format");
+    }
+
+    const nextRate = failurePercent(failed, total);
+    const previous = displayed;
+
+    animateValue(totalRecords, previous.total, total, function (value) {
+      return numberFormat.format(Math.round(value));
+    });
+    animateValue(failedRecords, previous.failed, failed, function (value) {
+      return numberFormat.format(Math.round(value));
+    });
+    animateValue(failureRate, previous.rate, nextRate, function (value) {
+      return value.toFixed(2) + "%";
+    });
+
+    displayed = { total: total, failed: failed, rate: nextRate };
+    setDatasetStatus("loaded");
+  } catch (error) {
+    console.error("Could not load summary:", error);
+    totalRecords.textContent = "—";
+    failedRecords.textContent = "—";
+    failureRate.textContent = "—";
+    displayed = { total: 0, failed: 0, rate: 0 };
+    setDatasetStatus("error");
+  }
+}
+
+const PAGE_SIZE = 10;
+let recordsOffset = 0;
+
+const recordsBody = document.getElementById("records-table-body");
+const prevPage = document.getElementById("prev-page");
+const nextPage = document.getElementById("next-page");
+const pageInfo = document.getElementById("page-info");
+
+function formatValue(value, unit, digits) {
+  const number = Number(value);
+  if (value === null || value === undefined || !Number.isFinite(number)) return "—";
+  const text = digits === undefined ? String(number) : number.toFixed(digits);
+  return unit ? text + " " + unit : text;
+}
+
+function makeCell(text) {
+  const cell = document.createElement("td");
+  cell.textContent = text;
+  return cell;
+}
+
+function showRecordsMessage(message) {
+  const row = document.createElement("tr");
+  const cell = makeCell(message);
+  cell.colSpan = 7;
+  row.appendChild(cell);
+  recordsBody.replaceChildren(row);
+}
+
+function renderRecords(rows) {
+  if (!rows.length) {
+    showRecordsMessage("No records on this page.");
+    return;
+  }
+
+  const fragment = document.createDocumentFragment();
+  rows.forEach(function (record) {
+    const row = document.createElement("tr");
+    row.appendChild(makeCell(record.udi));
+    row.appendChild(makeCell(formatValue(record.air_temperature, "K", 1)));
+    row.appendChild(makeCell(formatValue(record.process_temperature, "K", 1)));
+    row.appendChild(makeCell(formatValue(record.rotational_speed, "rpm")));
+    row.appendChild(makeCell(formatValue(record.torque, "Nm", 1)));
+    row.appendChild(makeCell(formatValue(record.tool_wear, "min")));
+
+    const statusCell = document.createElement("td");
+    const failed = Number(record.failure) === 1;
+    const badge = document.createElement("span");
+    badge.className = failed ? "badge badge-critical" : "badge badge-success";
+    badge.textContent = failed ? "Failed" : "Normal";
+    statusCell.appendChild(badge);
+    row.appendChild(statusCell);
+
+    fragment.appendChild(row);
+  });
+  recordsBody.replaceChildren(fragment);
+}
+
+async function loadRecords() {
+  showRecordsMessage("Loading machine records...");
+  prevPage.disabled = true;
+  nextPage.disabled = true;
+
+  try {
+    const url = APP_CONFIG.apiBaseUrl + APP_CONFIG.endpoints.readings +
+      "?limit=" + PAGE_SIZE + "&offset=" + recordsOffset;
+    const response = await fetch(url);
+    if (!response.ok) throw new Error("API returned " + response.status);
+
+    const data = await response.json();
+    const rows = Array.isArray(data.readings) ? data.readings : [];
+    renderRecords(rows);
+
+    pageInfo.textContent = rows.length
+      ? "Showing " + (recordsOffset + 1) + "–" + (recordsOffset + rows.length)
+      : "No records";
+    prevPage.disabled = recordsOffset === 0;
+    nextPage.disabled = rows.length < PAGE_SIZE;
+  } catch (error) {
+    console.error("Could not load records:", error);
+    showRecordsMessage("Could not load machine records. Is the API running?");
+    pageInfo.textContent = "";
+    prevPage.disabled = recordsOffset === 0;
+  }
+}
+
+prevPage.addEventListener("click", function () {
+  recordsOffset = Math.max(0, recordsOffset - PAGE_SIZE);
+  loadRecords();
+});
+
+nextPage.addEventListener("click", function () {
+  recordsOffset += PAGE_SIZE;
+  loadRecords();
+});
+
+function refreshAll() {
+  loadSummary();
+  loadRecords();
 }
 
 function showPage(pageId) {
@@ -203,12 +310,6 @@ function closeMobileNav() {
   setMobileNav(false);
 }
 
-function refreshDemoData() {
-  window.clearTimeout(refreshTimer);
-  setDatasetStatus("loading");
-  refreshTimer = window.setTimeout(renderDemoSummary, 700);
-}
-
 document.querySelectorAll(".nav-item").forEach(function (button) {
   button.addEventListener("click", function () {
     showPage(button.dataset.page);
@@ -231,7 +332,7 @@ themeToggle.addEventListener("click", function () {
   setTheme(currentTheme() === "dark" ? "light" : "dark");
 });
 
-refreshButton.addEventListener("click", refreshDemoData);
+refreshButton.addEventListener("click", refreshAll);
 
 document.addEventListener("keydown", function (event) {
   if (event.key === "Escape") closeMobileNav();
@@ -248,7 +349,4 @@ window.addEventListener("resize", function () {
 });
 
 updateThemeButton();
-renderDemoSummary();
-
-/* Reserved for the backend teammate. Not called until the JSON schema is confirmed. */
-void APP_CONFIG;
+refreshAll();
