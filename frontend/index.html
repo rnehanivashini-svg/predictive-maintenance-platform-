@@ -160,6 +160,12 @@
           </div>
 
           <div class="records-card">
+            <div class="records-toolbar">
+              <label for="records-filter">Filter current page</label>
+              <input type="search" id="records-filter" placeholder="Record ID or status (Normal / Failed)" autocomplete="off">
+              <span id="filter-note" aria-live="polite"></span>
+            </div>
+
             <div class="table-wrapper">
               <table class="records-table">
                 <thead>

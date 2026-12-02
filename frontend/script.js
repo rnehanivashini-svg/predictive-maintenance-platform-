@@ -1,6 +1,7 @@
 /**
  * Predictive Maintenance dashboard.
- * Summary cards, the machine records table, and the failure chart load real data from the FastAPI backend.
+ * Summary cards, the machine records table (with a current-page filter), and the failure chart
+ * load real data from the FastAPI backend.
  * Prediction and maintenance tasks are not wired yet.
  */
 
@@ -157,6 +158,8 @@ const recordsBody = document.getElementById("records-table-body");
 const prevPage = document.getElementById("prev-page");
 const nextPage = document.getElementById("next-page");
 const pageInfo = document.getElementById("page-info");
+const recordsFilter = document.getElementById("records-filter");
+const filterNote = document.getElementById("filter-note");
 
 function formatValue(value, unit, digits) {
   const number = Number(value);
@@ -188,6 +191,7 @@ function renderRecords(rows) {
   const fragment = document.createDocumentFragment();
   rows.forEach(function (record) {
     const row = document.createElement("tr");
+    row.dataset.record = "true";
     row.appendChild(makeCell(record.udi));
     row.appendChild(makeCell(formatValue(record.air_temperature, "K", 1)));
     row.appendChild(makeCell(formatValue(record.process_temperature, "K", 1)));
@@ -206,7 +210,26 @@ function renderRecords(rows) {
     fragment.appendChild(row);
   });
   recordsBody.replaceChildren(fragment);
+  applyRecordsFilter();
 }
+
+function applyRecordsFilter() {
+  const query = recordsFilter.value.trim().toLowerCase();
+  const rows = recordsBody.querySelectorAll("tr[data-record]");
+  let visible = 0;
+
+  rows.forEach(function (row) {
+    const match = !query || row.textContent.toLowerCase().includes(query);
+    row.hidden = !match;
+    if (match) visible += 1;
+  });
+
+  filterNote.textContent = query && rows.length
+    ? visible + " of " + rows.length + " rows on this page match"
+    : "";
+}
+
+recordsFilter.addEventListener("input", applyRecordsFilter);
 
 async function loadRecords() {
   showRecordsMessage("Loading machine records...");
@@ -314,93 +337,4 @@ function showPage(pageId) {
     else button.removeAttribute("aria-current");
   });
 
-  document.querySelectorAll(".panel").forEach(function (panel) {
-    panel.hidden = panel.dataset.panel !== pageId;
-  });
-
-  pageTitle.textContent = page.title;
-  pageSubtitle.textContent = page.subtitle;
-  closeMobileNav();
-}
-
-function currentTheme() {
-  return document.documentElement.getAttribute("data-theme") === "dark" ? "dark" : "light";
-}
-
-function setIcon(button, name) {
-  const icon = button.querySelector("[data-lucide]");
-  if (!icon) return;
-  icon.setAttribute("data-lucide", name);
-  if (window.lucide) lucide.createIcons();
-}
-
-function updateThemeButton() {
-  const dark = currentTheme() === "dark";
-  themeToggle.setAttribute("aria-pressed", String(dark));
-  themeToggle.setAttribute("aria-label", dark ? "Switch to light theme" : "Switch to dark theme");
-  setIcon(themeToggle, dark ? "sun" : "moon");
-}
-
-function setTheme(theme) {
-  if (theme === "dark") document.documentElement.setAttribute("data-theme", "dark");
-  else document.documentElement.removeAttribute("data-theme");
-
-  try {
-    localStorage.setItem("pm-theme", theme);
-  } catch (error) {
-    /* Ignore storage failures and keep the in-memory theme. */
-  }
-  updateThemeButton();
-}
-
-function setMobileNav(open) {
-  document.body.classList.toggle("nav-open", open);
-  menuToggle.setAttribute("aria-expanded", String(open));
-  menuToggle.setAttribute("aria-label", open ? "Close navigation" : "Open navigation");
-  sidebarBackdrop.hidden = !open;
-}
-
-function closeMobileNav() {
-  setMobileNav(false);
-}
-
-document.querySelectorAll(".nav-item").forEach(function (button) {
-  button.addEventListener("click", function () {
-    showPage(button.dataset.page);
-  });
-});
-
-menuToggle.addEventListener("click", function () {
-  setMobileNav(!document.body.classList.contains("nav-open"));
-});
-
-sidebarBackdrop.addEventListener("click", closeMobileNav);
-
-collapseToggle.addEventListener("click", function () {
-  const collapsed = document.body.classList.toggle("is-collapsed");
-  collapseToggle.querySelector("span").textContent = collapsed ? "Expand" : "Collapse";
-  setIcon(collapseToggle, collapsed ? "panel-left-open" : "panel-left-close");
-});
-
-themeToggle.addEventListener("click", function () {
-  setTheme(currentTheme() === "dark" ? "light" : "dark");
-});
-
-refreshButton.addEventListener("click", refreshAll);
-
-document.addEventListener("keydown", function (event) {
-  if (event.key === "Escape") closeMobileNav();
-});
-
-window.addEventListener("resize", function () {
-  if (window.innerWidth > 900) {
-    closeMobileNav();
-    return;
-  }
-  document.body.classList.remove("is-collapsed");
-  collapseToggle.querySelector("span").textContent = "Collapse";
-  setIcon(collapseToggle, "panel-left-close");
-});
-
-updateThemeButton();
-refreshAll();
+  document.querySelectorAll(".panel").forEach
