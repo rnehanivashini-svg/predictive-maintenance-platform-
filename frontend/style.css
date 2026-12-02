@@ -568,3 +568,42 @@ body.is-loading #status-card { outline: 1px solid var(--accent); }
   gap: 12px;
   padding: 16px;
 }
+
+
+.records-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  padding: 16px 16px 0;
+}
+
+.records-toolbar input {
+  flex: 1 1 220px;
+  min-width: 0;
+  padding: 8px 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  font: inherit;
+}
+
+.records-toolbar input:focus-visible,
+.button:focus-visible {
+  outline: 2px solid #2563eb;
+  outline-offset: 2px;
+}
+
+.records-table tr[hidden] {
+  display: none;
+}
+
+.table-wrapper {
+  overflow-x: auto;
+}
+
+@media (max-width: 480px) {
+  .pagination {
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+}
