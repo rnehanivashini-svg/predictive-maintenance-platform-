@@ -20,6 +20,7 @@ Repeat the "Real backend" section once the database connection is available.
 | Backend stopped: error states | PASS | Cards show "—", red Error badge, table error message, chart cleared, no stale numbers |
 | Backend restarted: recovery | PASS | Refresh data restores cards, table and chart |
 | Browser problems panel | PASS | No errors or warnings in the editor |
+| Narrow-window layout | PASS | Sidebar hides behind the menu button; table scrolls sideways; filter and Previous/Next fit |
 
 ## Real backend (to do)
 
@@ -39,6 +40,5 @@ Repeat the "Real backend" section once the database connection is available.
 
 ## Still to test
 
-- Phone-width layout (about 375px)
 - Browser console free of errors
 - Dark theme on every page
