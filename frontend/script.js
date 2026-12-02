@@ -1,7 +1,7 @@
 /**
  * Predictive Maintenance dashboard.
- * Summary cards and the machine records table load real data from the FastAPI backend.
- * Charts, prediction, and maintenance tasks are not wired yet.
+ * Summary cards, the machine records table, and the failure chart load real data from the FastAPI backend.
+ * Prediction and maintenance tasks are not wired yet.
  */
 
 const APP_CONFIG = {
@@ -137,6 +137,7 @@ async function loadSummary() {
     });
 
     displayed = { total: total, failed: failed, rate: nextRate };
+    renderFailureChart(total - failed, failed);
     setDatasetStatus("loaded");
   } catch (error) {
     console.error("Could not load summary:", error);
@@ -144,6 +145,7 @@ async function loadSummary() {
     failedRecords.textContent = "—";
     failureRate.textContent = "—";
     displayed = { total: 0, failed: 0, rate: 0 };
+    clearFailureChart();
     setDatasetStatus("error");
   }
 }
@@ -247,6 +249,58 @@ nextPage.addEventListener("click", function () {
 function refreshAll() {
   loadSummary();
   loadRecords();
+}
+
+let failureChart = null;
+
+function clearFailureChart() {
+  if (failureChart) {
+    failureChart.destroy();
+    failureChart = null;
+  }
+}
+
+function renderFailureChart(normal, failed) {
+  const canvas = document.getElementById("failure-chart");
+  if (!canvas || typeof Chart === "undefined") return;
+
+  clearFailureChart();
+  canvas.setAttribute(
+    "aria-label",
+    "Doughnut chart: " + numberFormat.format(normal) + " normal records and " +
+      numberFormat.format(failed) + " failed records"
+  );
+
+  failureChart = new Chart(canvas, {
+    type: "doughnut",
+    data: {
+      labels: ["Normal", "Failed"],
+      datasets: [{
+        data: [normal, failed],
+        backgroundColor: ["#2563eb", "#dc2626"],
+        borderWidth: 0
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: true,
+      aspectRatio: 2,
+      cutout: "62%",
+      plugins: {
+        legend: { position: "bottom" },
+        tooltip: {
+          callbacks: {
+            label: function (context) {
+              const total = normal + failed;
+              const percent = total ? (context.parsed / total) * 100 : 0;
+              return context.label + ": " + numberFormat.format(context.parsed) +
+                " (" + percent.toFixed(2) + "%)";
+            }
+          }
+        }
+      }
+    }
+  });
 }
 
 function showPage(pageId) {
