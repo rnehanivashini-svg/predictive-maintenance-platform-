@@ -1,42 +1,96 @@
-# Predictive Maintenance Frontend
+# Predictive Maintenance Dashboard (Frontend)
 
-Dashboard for the Predictive Maintenance & Asset Monitoring Platform. This folder is the frontend only. Do not add backend, database, or machine-learning files here.
+A clean, responsive HTML, CSS and JavaScript dashboard for monitoring historical machine data from the AI4I 2020 predictive maintenance dataset. It reads all of its data from the project's FastAPI backend.
 
-## What is included
+Built in Cursor as a plain HTML/CSS/JavaScript project (no framework).
 
-Phase 1 and Phase 2:
+## Features
 
-- Page shell with sidebar, top bar, and main content
-- Overview summary cards using labeled AI4I demo totals (10,000 records, 339 failures, 3.39% failure rate)
-- Light and dark theme toggle
-- Responsive layout, including a collapsible mobile menu
-- Chart.js and Lucide loaded for later sections
+- **Overview:** live totals from the API: total records, failed records, failure rate and dataset status
+- **Machine Records:** paginated table of historical readings (10 per page) with Previous / Next controls
+- **Filter current page:** instant search by record ID or Normal / Failed status
+- **Analytics:** doughnut chart of normal vs. failed records, built from the full dataset summary
+- **Loading and error states:** clear messages while data loads or if the API is offline, with no placeholder numbers
+- **Responsive design:** works on desktop and phone widths, and the table scrolls horizontally on small screens
+- **Light and dark theme** toggle
+- **Accessible:** keyboard navigation, labeled controls and text labels on status badges
 
-Machine records, analytics charts, maintenance details, and live API calls are not connected yet.
+## About the data
 
-The cards always show **Demo Data**. Refresh replays that demo state. It does not call the backend and does not present the numbers as live API results.
+The AI4I 2020 dataset is **synthetic, historical** data, not live IoT sensor data. The Failed / Normal label is the dataset's historical ground truth.
 
-## Run locally
+## Folder structure
 
-From the `frontend` folder:
-
-```bash
-python3 -m http.server 5500
+```
+predictive-maintenance-platform-/
+  backend/            FastAPI backend
+  frontend/
+    index.html        Page structure
+    style.css         Styling
+    script.js         API calls, table, chart and filter
+    assets/           Logo and images
+    README.md         This file
+  requirements.txt    Python packages for the backend
 ```
 
-Open [http://127.0.0.1:5500](http://127.0.0.1:5500).
+## How to run
 
-A local server is required so the browser loads the CSS and JavaScript as separate files. Inter, Lucide, and Chart.js are loaded from public CDNs, so the page needs a network connection for fonts and icons.
+Run the backend and the frontend at the same time, each in its own terminal.
 
-## Planned API
+### 1. Start the backend API
 
-Keep the base URL in `APP_CONFIG` inside `script.js`. Expected endpoints, once the backend schema is confirmed:
+From the main project folder:
 
-- `GET /api/summary`
-- `GET /api/readings?limit=10`
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+python3 -m uvicorn backend.main:app --reload --port 8000
+```
 
-Do not guess JSON field names. Inspect a real response before mapping data into the cards, table, or charts.
+The backend needs a `.env` file in the main project folder with a `DATABASE_URL=` line. Get it from the backend teammate, and never commit it to GitHub.
 
-## Data source
+Check the API at http://127.0.0.1:8000/api/summary
 
-AI4I 2020 Predictive Maintenance Dataset. These are synthetic historical observations, not a live sensor feed.
+### 2. Start the frontend
+
+From the main project folder, in a second terminal:
+
+```bash
+python3 -m http.server 5500 --directory frontend
+```
+
+Open http://127.0.0.1:5500 in your browser.
+
+## Changing the API address
+
+Set it in one place, at the top of `frontend/script.js`:
+
+```js
+const APP_CONFIG = {
+  apiBaseUrl: "http://127.0.0.1:8000",
+  ...
+};
+```
+
+The backend must allow the frontend's address (port 5500) in its CORS settings.
+
+## API routes used
+
+| Route | Used for |
+| --- | --- |
+| `GET /api/summary` | Overview cards and the Analytics chart |
+| `GET /api/readings?limit=10&offset=0` | Machine Records table and pagination |
+
+## Roadmap
+
+These features depend on backend routes that are planned next:
+
+- Machine record detail view
+- Six-field failure prediction form (`POST /api/predict`)
+- Maintenance task list and status updates
+- Prototype alerts from stored high-risk prediction events
+
+## Security
+
+No database keys or passwords are stored in the frontend. It only communicates with the FastAPI backend.
