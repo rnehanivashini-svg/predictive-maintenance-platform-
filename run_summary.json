@@ -1,0 +1,20 @@
+{
+  "selected": "Random Forest",
+  "shape": [
+    10000,
+    14
+  ],
+  "counts": {
+    "0": 9661,
+    "1": 339
+  },
+  "train_counts": {
+    "0": 7729,
+    "1": 271
+  },
+  "test_counts": {
+    "0": 1932,
+    "1": 68
+  },
+  "python": "3.13.5"
+}
