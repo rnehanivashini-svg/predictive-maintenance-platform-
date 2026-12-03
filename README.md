@@ -285,3 +285,109 @@ Frontend:
 - Dashboard interface
 - API integration
 - Machine data visualization
+
+
+
+## Backend - Week 2
+
+### Technology Stack
+
+- Python
+- FastAPI
+- Supabase PostgreSQL
+- Psycopg
+- Pydantic
+- Uvicorn
+
+### Backend Setup
+
+1. Create a virtual environment:
+
+   python3 -m venv .venv
+
+2. Activate the virtual environment:
+
+   source .venv/bin/activate
+
+3. Install dependencies:
+
+   python -m pip install -r requirements.txt
+
+4. Create a .env file in the project root:
+
+   DATABASE_URL=your_postgresql_connection_string
+
+   Obtain the database connection string securely
+   from the project owner.
+
+   Never commit the .env file to GitHub.
+
+### Test Database Connection
+
+Run from the project root:
+
+    python -m backend.database
+
+Expected output:
+
+    Connected to Supabase!
+    Total machine records: 10000
+
+### Start Backend Server
+
+    python -m uvicorn backend.main:app --reload
+
+Server: http://127.0.0.1:8000
+
+API documentation: http://127.0.0.1:8000/docs
+
+### Available API Endpoints
+
+| Method | Endpoint |
+|---|---|
+| GET | /health |
+| GET | /api/readings |
+| GET | /api/summary |
+| GET | /api/machines |
+| GET | /api/machines/{udi} |
+| POST | /api/predict |
+
+See backend/API_CONTRACT.md for request formats,
+response examples, validation rules and status codes.
+
+### Week 2 Accomplishments
+
+- Connected backend to Supabase PostgreSQL.
+- Verified all 10,000 historical machine records.
+- Implemented machine listing and individual record lookup.
+- Added failure rate calculation.
+- Added database connection error handling.
+- Implemented prediction request validation.
+- Created a temporary mock prediction endpoint.
+- Configured CORS for local frontend development.
+
+### Testing Results
+
+| Test | Result |
+|---|---|
+| Database connection | Passed |
+| Existing GET endpoints | Passed |
+| Machine listing | Passed |
+| Individual record lookup | Passed |
+| Missing record - 404 | Passed |
+| Invalid limit - 422 | Passed |
+| Five valid mock prediction requests | Passed |
+| Three invalid prediction requests | Passed |
+| Simulated database failure - 503 | Passed |
+| CORS preflight tests | Passed |
+
+### Pending Work
+
+- Integrate the trained Data Science model.
+- Verify real prediction probabilities.
+- Confirm the API contract with teammates.
+- Complete end-to-end frontend testing.
+- Complete remaining edge-case tests.
+
+The prediction endpoint currently returns a temporary
+mock response. It does not provide actual ML predictions.
