@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -6,10 +7,13 @@
   <meta name="description" content="Predictive maintenance dashboard for historical AI4I machine records.">
   <title>Predictive Maintenance Dashboard</title>
   <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
   <link rel="stylesheet" href="style.css">
+
   <script>
     (function () {
       try {
@@ -17,16 +21,20 @@
           document.documentElement.setAttribute("data-theme", "dark");
         }
       } catch (error) {
-        /* Storage can be blocked; the light theme remains the default. */
+        /* Storage can be blocked; light theme remains the default. */
       }
     })();
   </script>
 </head>
+
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
 
   <div class="app">
+
+    <!-- SIDEBAR -->
     <aside id="sidebar" class="sidebar" aria-label="Primary">
+
       <div class="brand">
         <img src="assets/logo.svg" alt="" width="32" height="32">
         <span class="brand-copy">
@@ -36,75 +44,119 @@
       </div>
 
       <nav class="side-nav" aria-label="Sections">
+
         <button type="button" class="nav-item is-active" data-page="overview" aria-current="page">
           <i data-lucide="layout-dashboard"></i>
           <span>Overview</span>
         </button>
+
         <button type="button" class="nav-item" data-page="records">
           <i data-lucide="table-2"></i>
           <span>Machine Records</span>
         </button>
+
         <button type="button" class="nav-item" data-page="analytics">
           <i data-lucide="bar-chart-3"></i>
           <span>Analytics</span>
         </button>
+
         <button type="button" class="nav-item" data-page="maintenance">
           <i data-lucide="wrench"></i>
           <span>Maintenance</span>
         </button>
+
         <button type="button" class="nav-item" data-page="settings">
           <i data-lucide="settings"></i>
           <span>Settings</span>
         </button>
+
       </nav>
 
       <button type="button" id="collapse-toggle" class="collapse-toggle">
         <i data-lucide="panel-left-close"></i>
         <span>Collapse</span>
       </button>
+
     </aside>
 
     <div id="sidebar-backdrop" class="sidebar-backdrop" hidden></div>
 
+    <!-- MAIN WORKSPACE -->
     <div class="workspace">
+
       <div id="load-bar" class="load-bar" hidden>
         <span></span>
       </div>
 
+      <!-- HEADER -->
       <header class="topbar">
+
         <div class="topbar-title">
-          <button type="button" id="menu-toggle" class="icon-button menu-toggle" aria-label="Open navigation" aria-expanded="false" aria-controls="sidebar">
+
+          <button
+            type="button"
+            id="menu-toggle"
+            class="icon-button menu-toggle"
+            aria-label="Open navigation"
+            aria-expanded="false"
+            aria-controls="sidebar"
+          >
             <i data-lucide="menu"></i>
           </button>
+
           <div>
             <h1 id="page-title">Predictive Maintenance Dashboard</h1>
-            <p id="page-subtitle">Monitor equipment performance, analyze operating conditions, and identify potential machine failures.</p>
+            <p id="page-subtitle">
+              Monitor equipment performance, analyze operating conditions, and identify potential machine failures.
+            </p>
           </div>
+
         </div>
 
         <div class="topbar-actions">
+
           <p class="dataset-chip" id="dataset-chip">
             <i data-lucide="database"></i>
             <span id="dataset-label">AI4I 2020 · Loading</span>
           </p>
+
           <button type="button" id="refresh-button" class="button">
             <i data-lucide="refresh-cw"></i>
             <span>Refresh data</span>
           </button>
-          <button type="button" id="theme-toggle" class="icon-button" aria-label="Switch to dark theme" aria-pressed="false">
+
+          <button
+            type="button"
+            id="theme-toggle"
+            class="icon-button"
+            aria-label="Switch to dark theme"
+            aria-pressed="false"
+          >
             <i data-lucide="moon"></i>
           </button>
+
         </div>
+
       </header>
 
+      <!-- MAIN CONTENT -->
       <main id="main">
-        <section id="panel-overview" class="panel" data-panel="overview" aria-labelledby="summary-heading">
+
+        <!-- OVERVIEW -->
+        <section
+          id="panel-overview"
+          class="panel"
+          data-panel="overview"
+          aria-labelledby="summary-heading"
+        >
+
           <div class="section-heading">
             <h2 id="summary-heading">Dataset summary</h2>
             <p>Totals for the historical AI4I dataset, loaded from the API.</p>
           </div>
 
           <div class="kpi-grid" id="kpi-grid">
+
             <article class="kpi-card">
               <div class="kpi-icon kpi-icon-accent" aria-hidden="true">
                 <i data-lucide="database"></i>
@@ -118,10 +170,12 @@
               <div class="kpi-icon kpi-icon-critical" aria-hidden="true">
                 <i data-lucide="alert-triangle"></i>
               </div>
+
               <div class="kpi-label-row">
                 <p class="kpi-label">Failed Records</p>
                 <span class="badge badge-critical">Critical</span>
               </div>
+
               <p class="kpi-value" id="failed-records">0</p>
               <p class="kpi-note">Records labeled as a machine failure</p>
             </article>
@@ -145,29 +199,48 @@
                 <span class="badge badge-info" id="status-badge">Loading</span>
               </p>
             </article>
+
           </div>
 
           <aside class="source-note">
             <i data-lucide="info"></i>
-            <p>Data Source: AI4I 2020 Predictive Maintenance Dataset. Synthetic historical observations; not live IoT streaming data.</p>
+            <p>
+              Data Source: AI4I 2020 Predictive Maintenance Dataset.
+              Synthetic historical observations; not live IoT streaming data.
+            </p>
           </aside>
+
         </section>
 
+        <!-- MACHINE RECORDS -->
         <section id="panel-records" class="panel" data-panel="records" hidden>
+
           <div class="section-heading">
             <h2>Machine Records</h2>
             <p>Historical synthetic machine readings from the AI4I 2020 dataset.</p>
           </div>
 
           <div class="records-card">
+
             <div class="records-toolbar">
+
               <label for="records-filter">Filter current page</label>
-              <input type="search" id="records-filter" placeholder="Record ID or status (Normal / Failed)" autocomplete="off">
-              <span id="filter-note" aria-live="polite"></span>
+
+              <input
+                type="search"
+                id="records-filter"
+                placeholder="Record ID or status (Normal / Failed)"
+                autocomplete="off"
+              >
+
+              <span id="filter-note"></span>
+
             </div>
 
             <div class="table-wrapper">
+
               <table class="records-table">
+
                 <thead>
                   <tr>
                     <th>Record ID</th>
@@ -179,23 +252,95 @@
                     <th>Failure Status</th>
                   </tr>
                 </thead>
+
                 <tbody id="records-table-body">
                   <tr>
                     <td colspan="7">Loading machine records...</td>
                   </tr>
                 </tbody>
+
               </table>
+
             </div>
 
             <div class="pagination">
-              <button type="button" id="prev-page" class="button" disabled>Previous</button>
+
+              <button type="button" id="prev-page" class="button" disabled>
+                Previous
+              </button>
+
               <span id="page-info" aria-live="polite"></span>
-              <button type="button" id="next-page" class="button" disabled>Next</button>
+
+              <button type="button" id="next-page" class="button" disabled>
+                Next
+              </button>
+
             </div>
+
           </div>
+
+          <!-- PREDICTION RESULT CARD -->
+          <div class="prediction-card" id="prediction-card">
+
+            <div class="section-heading">
+              <h2>Machine Failure Prediction</h2>
+              <p>
+                Select a machine record to generate an AI-powered failure prediction.
+              </p>
+            </div>
+
+            <div class="prediction-content">
+
+              <p id="prediction-status" aria-live="polite">
+                No machine selected. Select a record to begin.
+              </p>
+
+              <div class="prediction-results">
+
+                <div class="prediction-result">
+                  <span>Failure Probability</span>
+                  <strong id="prediction-probability">—</strong>
+                </div>
+
+                <div class="prediction-result">
+                  <span>Risk Level</span>
+                  <strong id="prediction-risk">—</strong>
+                </div>
+
+                <div class="prediction-result">
+                  <span>Predicted Failure</span>
+                  <strong id="prediction-failure">—</strong>
+                </div>
+
+                <div class="prediction-result">
+                  <span>Model Version</span>
+                  <strong id="prediction-version">—</strong>
+                </div>
+
+              </div>
+
+              <p id="prediction-recommendation">
+                Prediction recommendations will appear here.
+              </p>
+
+              <button
+                type="button"
+                id="predict-button"
+                class="button"
+                disabled
+              >
+                Generate Prediction
+              </button>
+
+            </div>
+
+          </div>
+
         </section>
 
+        <!-- ANALYTICS -->
         <section id="panel-analytics" class="panel" data-panel="analytics" hidden>
+
           <div class="section-heading">
             <h2>Machine Failure Analytics</h2>
             <p>Distribution of normal and failed machine records.</p>
@@ -205,29 +350,60 @@
             <h3>Normal vs. Failed Records</h3>
             <canvas id="failure-chart"></canvas>
           </div>
+
         </section>
 
+        <!-- MAINTENANCE -->
         <section id="panel-maintenance" class="panel" data-panel="maintenance" hidden>
+
           <div class="placeholder-card">
-            <div class="placeholder-icon" aria-hidden="true"><i data-lucide="wrench"></i></div>
+
+            <div class="placeholder-icon" aria-hidden="true">
+              <i data-lucide="wrench"></i>
+            </div>
+
             <h2>Maintenance</h2>
-            <p>Predictive maintenance recommendations will become available after machine learning model integration.</p>
+
+            <p>
+              Predictive maintenance recommendations will become available
+              after machine learning model integration.
+            </p>
+
           </div>
+
         </section>
 
+        <!-- SETTINGS -->
         <section id="panel-settings" class="panel" data-panel="settings" hidden>
+
           <div class="placeholder-card">
-            <div class="placeholder-icon" aria-hidden="true"><i data-lucide="settings"></i></div>
+
+            <div class="placeholder-icon" aria-hidden="true">
+              <i data-lucide="settings"></i>
+            </div>
+
             <h2>Settings</h2>
-            <p>Display preferences will live here. The theme control in the header already switches between light and dark.</p>
+
+            <p>
+              Display preferences will live here. The theme control in the
+              header already switches between light and dark.
+            </p>
+
           </div>
+
         </section>
+
       </main>
+
     </div>
   </div>
 
+  <!-- LIBRARIES -->
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.6/dist/chart.umd.min.js"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+
+  <!-- DASHBOARD JAVASCRIPT -->
   <script src="script.js"></script>
+
 </body>
 </html>

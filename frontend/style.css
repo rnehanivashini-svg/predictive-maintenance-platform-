@@ -607,3 +607,75 @@ body.is-loading #status-card { outline: 1px solid var(--accent); }
     justify-content: center;
   }
 }
+/* =================================
+   MACHINE FAILURE PREDICTION CARD
+================================= */
+
+.prediction-card {
+  display: block;
+  width: 100%;
+  margin-top: 24px;
+  padding: 24px;
+  background: var(--card-bg, #ffffff);
+  border: 1px solid var(--border-color, #e5e7eb);
+  border-radius: 14px;
+  box-sizing: border-box;
+}
+
+.prediction-card .section-heading {
+  margin-bottom: 20px;
+}
+
+.prediction-content {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+#prediction-status {
+  color: var(--text-secondary, #64748b);
+  margin: 0;
+}
+
+.prediction-results {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.prediction-result {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 18px;
+  background: var(--surface, #f8fafc);
+  border: 1px solid var(--border-color, #e5e7eb);
+  border-radius: 10px;
+}
+
+.prediction-result span {
+  font-size: 13px;
+  color: var(--text-secondary, #64748b);
+}
+
+.prediction-result strong {
+  font-size: 22px;
+  color: var(--text-primary, #1e293b);
+}
+
+#prediction-recommendation {
+  margin: 0;
+  line-height: 1.6;
+}
+
+@media (max-width: 800px) {
+  .prediction-results {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 480px) {
+  .prediction-results {
+    grid-template-columns: 1fr;
+  }
+}
