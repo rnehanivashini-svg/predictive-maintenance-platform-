@@ -1,0 +1,24 @@
+# Supabase credentials
+.env
+.env.*
+!.env.example
+
+# Python environment
+.venv/
+venv/
+
+# Python cache
+__pycache__/
+*.pyc
+
+# Local databases
+*.db
+
+# Mac files
+.DS_Store
+.env
+.venv/
+__pycache__/
+*.backup
+
+.venv313/
