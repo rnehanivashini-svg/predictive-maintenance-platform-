@@ -97,19 +97,43 @@ Example request:
 
 ## Current Prediction Response
 
+Example actual model response:
+
 {
-  "failure_probability": 0.15,
-  "predicted_failure": false,
-  "model_version": "mock-v1",
-  "risk_level": "Low",
-  "is_mock": true
+  "failure_probability": 0.87,
+  "predicted_failure": true,
+  "model_version": "v1",
+  "risk_level": "High",
+  "is_mock": false
 }
 
-IMPORTANT: Prediction currently uses a temporary mock.
-The probability and risk level are placeholders, not
-actual machine learning results.
+## Model Information
 
-Real model integration is pending Data Science handoff.
+- Model: Random Forest
+- Version: v1
+- Python: 3.13.5
+- Scikit-learn: 1.8.0
+- Preprocessing: Included in the trained pipeline
+- Positive class: 1
+- Classification threshold: 0.50
+
+## Risk Thresholds
+
+- Low: probability below 0.25
+- Medium: probability from 0.25 to below 0.60
+- High: probability of 0.60 or greater
+
+Risk thresholds are demonstration conventions.
+Model scores are not calibrated safety probabilities.
+
+## Final Integration Testing
+
+- Five Data Science reference predictions: 5/5 passed
+- Backend regression tests: 7/7 passed
+- Prediction validation and error tests: 7/7 passed
+- Missing model: HTTP 503
+- Actual trained model integration: Verified
+
 
 ## HTTP Status Codes
 

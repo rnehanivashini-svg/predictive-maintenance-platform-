@@ -1,0 +1,52 @@
+{
+  "model_version": "v1",
+  "selected_model": "Random Forest",
+  "python_version": "3.13.5",
+  "feature_order": [
+    "machine_type",
+    "air_temperature",
+    "process_temperature",
+    "rotational_speed",
+    "torque",
+    "tool_wear"
+  ],
+  "features": [
+    {
+      "name": "machine_type",
+      "type": "string",
+      "unit": "L/M/H"
+    },
+    {
+      "name": "air_temperature",
+      "type": "number",
+      "unit": "K"
+    },
+    {
+      "name": "process_temperature",
+      "type": "number",
+      "unit": "K"
+    },
+    {
+      "name": "rotational_speed",
+      "type": "integer",
+      "unit": "rpm"
+    },
+    {
+      "name": "torque",
+      "type": "number",
+      "unit": "Nm"
+    },
+    {
+      "name": "tool_wear",
+      "type": "integer",
+      "unit": "min"
+    }
+  ],
+  "positive_class": 1,
+  "classification_threshold": 0.5,
+  "risk_thresholds": {
+    "medium": 0.25,
+    "high": 0.6
+  },
+  "preprocessing": "Included: numeric median imputation and standard scaling; categorical most-frequent imputation and one-hot encoding. Pass raw named DataFrame; validate all six fields and L/M/H at API boundary."
+}

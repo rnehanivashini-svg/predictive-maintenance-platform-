@@ -3,6 +3,11 @@ from pydantic import BaseModel, Field
 from typing import Literal
 from fastapi import Request
 from fastapi.responses import JSONResponse
+import joblib
+import pandas as pd
+from pathlib import Path
+from functools import lru_cache
+from pydantic import ConfigDict
 
 
 from fastapi import FastAPI, Query, HTTPException
@@ -125,7 +130,29 @@ def get_machine(udi: int):
 
     return row
 
+MODEL_PATH = (
+    Path(__file__).resolve().parent.parent
+    / "ml"
+    / "artifacts"
+    / "failure_pipeline.joblib"
+)
+
+
+@lru_cache(maxsize=1)
+def load_model():
+    if not MODEL_PATH.is_file():
+        raise HTTPException(
+            status_code=503,
+            detail="Prediction model unavailable"
+        )
+
+    return joblib.load(MODEL_PATH)
+
+
+
 class PredictionInput(BaseModel):
+    model_config = ConfigDict(allow_inf_nan=False)
+
     machine_type: Literal["L", "M", "H"]
     air_temperature: float = Field(gt=0)
     process_temperature: float = Field(gt=0)
@@ -143,10 +170,32 @@ class PredictionResponse(BaseModel):
 
 @app.post("/api/predict", response_model=PredictionResponse)
 def predict_failure(data: PredictionInput):
+    model = load_model()
+
+    features = list(model.feature_names_in_)
+
+    row = pd.DataFrame(
+        [data.model_dump()],
+        columns=features
+    )
+
+    probability = float(
+        model.predict_proba(row)[
+            0, list(model.classes_).index(1)
+        ]
+    )
+
+    if probability < 0.25:
+        risk_level = "Low"
+    elif probability < 0.60:
+        risk_level = "Medium"
+    else:
+        risk_level = "High"
+
     return {
-        "failure_probability": 0.15,
-        "predicted_failure": False,
-        "model_version": "mock-v1",
-        "risk_level": "Low",
-        "is_mock": True
+        "failure_probability": probability,
+        "predicted_failure": probability >= 0.5,
+        "model_version": "v1",
+        "risk_level": risk_level,
+        "is_mock": False
     }

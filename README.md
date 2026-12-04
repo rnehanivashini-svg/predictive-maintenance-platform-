@@ -363,7 +363,7 @@ response examples, validation rules and status codes.
 - Added failure rate calculation.
 - Added database connection error handling.
 - Implemented prediction request validation.
-- Created a temporary mock prediction endpoint.
+- Integrated the trained Random Forest ML pipeline (v1) into the FastAPI prediction endpoint. 
 - Configured CORS for local frontend development.
 
 ### Testing Results
@@ -381,13 +381,24 @@ response examples, validation rules and status codes.
 | Simulated database failure - 503 | Passed |
 | CORS preflight tests | Passed |
 
+### Final ML Integration
+
+- Integrated the trained Random Forest pipeline.
+- Configured Python 3.13.5 and pinned ML dependencies.
+- Implemented actual failure probability predictions.
+- Applied Data Science's classification and risk thresholds.
+- Verified all five reference predictions with a tolerance of 1e-9.
+- Passed all seven backend regression tests.
+- Passed all seven final prediction and error-handling tests.
+
+The /api/predict endpoint now returns actual model
+predictions with model_version "v1" and is_mock false.
+
+Model scores are not calibrated safety probabilities
+or time-to-failure forecasts.
+
 ### Pending Work
 
-- Integrate the trained Data Science model.
-- Verify real prediction probabilities.
-- Confirm the API contract with teammates.
-- Complete end-to-end frontend testing.
-- Complete remaining edge-case tests.
+- Frontend end-to-end integration confirmation.
+- Team review and pull request approval.
 
-The prediction endpoint currently returns a temporary
-mock response. It does not provide actual ML predictions.

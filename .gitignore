@@ -20,3 +20,5 @@ __pycache__/
 .venv/
 __pycache__/
 *.backup
+
+.venv313/
